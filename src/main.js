@@ -18,6 +18,7 @@ const shell = document.getElementById('game-shell');
 const canvas = document.getElementById('game-canvas');
 
 // Overlays & HUD elements
+const screenTitle = document.getElementById('screen-title');
 const screenMenu = document.getElementById('screen-menu');
 const screenResult = document.getElementById('screen-result');
 const screenPassport = document.getElementById('screen-passport');
@@ -26,6 +27,14 @@ const menuStampCount = document.getElementById('menu-stamp-count');
 const menuStarCount = document.getElementById('menu-star-count');
 const menuProgFill = document.getElementById('menu-prog-fill');
 const btnPassportSub = document.getElementById('btn-passport-sub');
+
+const titleStarSummary = document.getElementById('title-star-summary');
+const btnPlayNow = document.getElementById('btn-play-now');
+const btnPlayLabel = document.getElementById('btn-play-label');
+const btnPlaySub = document.getElementById('btn-play-sub');
+const btnPassportCount = document.getElementById('btn-passport-count');
+
+let menuView = 'title'; // 'title' | 'trips'
 
 const hudTop = document.getElementById('hud-top');
 const hudActions = document.getElementById('hud-actions');
@@ -95,7 +104,9 @@ const game = new PackGame({
     hudActions.style.bottom = `${distFromBottom}px`;
   },
   onStateChange(state) {
-    screenMenu.classList.toggle('visible', state === 'menu');
+    const isMenu = state === 'menu';
+    screenTitle.classList.toggle('visible', isMenu && menuView === 'title');
+    screenMenu.classList.toggle('visible', isMenu && menuView === 'trips');
     screenResult.classList.toggle('visible', state === 'result');
 
     const inGame = state !== 'menu';
@@ -283,8 +294,46 @@ const game = new PackGame({
   },
 });
 
-// --- Render Menu & Passport ---
+// --- Render Title Screen, Menu & Passport ---
+function getRecommendedTripIndex() {
+  const totalStars = getTotalStars(progress);
+  const unlockedTrips = progress.unlockedTrips || [];
+  // Pick the first unlocked trip that doesn't have 3 stars yet (or 0 stars first!)
+  const firstUnplayed = TRIPS.findIndex((t) => {
+    const unlocked = totalStars >= t.unlockStars || unlockedTrips.includes(t.id);
+    return unlocked && !(progress.trips[t.id]?.stars >= 1);
+  });
+  if (firstUnplayed >= 0) return firstUnplayed;
+  const firstUnperfected = TRIPS.findIndex((t) => {
+    const unlocked = totalStars >= t.unlockStars || unlockedTrips.includes(t.id);
+    return unlocked && (progress.trips[t.id]?.stars || 0) < 3;
+  });
+  return firstUnperfected >= 0 ? firstUnperfected : 0;
+}
+
+function renderTitleScreen() {
+  const totalStars = getTotalStars(progress);
+  const maxStars = TRIPS.length * 3;
+  const stamps = getStampCount(progress);
+  titleStarSummary.textContent = `${totalStars} / ${maxStars}`;
+  btnPassportCount.textContent = stamps > 0 ? `Passport (${stamps})` : 'Passport';
+
+  const nextIdx = getRecommendedTripIndex();
+  const nextTrip = TRIPS[nextIdx];
+  btnPlayLabel.textContent = stamps === 0 ? 'PLAY NOW' : 'CONTINUE';
+  btnPlaySub.textContent = `${nextTrip.emoji} ${nextTrip.name} • ${nextTrip.difficulty}`;
+}
+
+function showMenuView(view) {
+  menuView = view;
+  if (game.state === 'menu') {
+    screenTitle.classList.toggle('visible', view === 'title');
+    screenMenu.classList.toggle('visible', view === 'trips');
+  }
+}
+
 function renderTripMenu() {
+  renderTitleScreen();
   const totalStars = getTotalStars(progress);
   const maxStars = TRIPS.length * 3;
   const stamps = getStampCount(progress);
@@ -401,11 +450,46 @@ function syncSoundIcons() {
   const svg = sound.enabled ? SVG_SOUND_ON : SVG_SOUND_OFF;
   document.getElementById('btn-sound').innerHTML = svg;
   document.getElementById('btn-sound-menu').innerHTML = svg;
+  document.getElementById('btn-sound-title').innerHTML = svg;
 }
 
 // --- Button Bindings ---
+btnPlayNow.addEventListener('click', () => {
+  sound.ensure();
+  sound.playPickup();
+  const nextIdx = getRecommendedTripIndex();
+  const showGuide = !progress.tutorialDone;
+  game.startTrip(nextIdx, showGuide);
+});
+
+document.getElementById('btn-open-trips').addEventListener('click', () => {
+  sound.ensure();
+  sound.playPickup();
+  renderTripMenu();
+  showMenuView('trips');
+});
+
+document.getElementById('btn-open-passport').addEventListener('click', () => {
+  sound.ensure();
+  sound.playPickup();
+  renderPassportModal();
+  screenPassport.classList.add('visible');
+});
+
+document.getElementById('btn-home-back').addEventListener('click', () => {
+  sound.playRemove();
+  renderTitleScreen();
+  showMenuView('title');
+});
+
+document.getElementById('btn-sound-title').addEventListener('click', () => {
+  sound.toggle();
+  syncSoundIcons();
+});
+
 document.getElementById('btn-back').addEventListener('click', () => {
   sound.playRemove();
+  menuView = 'trips';
   game.returnToMenu();
 });
 

@@ -20,37 +20,89 @@
       <div id="game-shell">
         <canvas id="game-canvas"></canvas>
 
-        <!-- Full-Screen Departure Lounge Home / Trip Selection -->
-        <div id="screen-menu" class="home-screen visible">
-          <!-- Top Split-Flap Departure Header -->
-          <div class="home-hero">
+        <!-- Clean, Exciting Launch Title Screen -->
+        <div id="screen-title" class="title-screen visible">
+          <div class="title-sky-rays" aria-hidden="true"></div>
+          <div class="title-cloud c1" aria-hidden="true"></div>
+          <div class="title-cloud c2" aria-hidden="true"></div>
+
+          <div class="title-top-bar">
+            <div class="title-progress-pill" id="title-progress-pill">
+              <span>★</span>
+              <span id="title-star-summary">0 / 36</span>
+            </div>
+            <button id="btn-sound-title" class="title-icon-btn" title="Toggle Sound" aria-label="Toggle Sound"></button>
+          </div>
+
+          <div class="title-center">
+            <!-- Exciting Floating Bursting Suitcase Hero -->
+            <div class="title-hero-wrap">
+              <div class="title-hero-glow"></div>
+              <img
+                src="/hero-suitcase.png"
+                alt="Travel Overpacked Suitcase"
+                class="title-hero-img"
+              />
+              <span class="title-spark sp1">✦</span>
+              <span class="title-spark sp2">★</span>
+              <span class="title-spark sp3">✦</span>
+            </div>
+
+            <!-- Bold Exciting 3D Arcade Logo -->
+            <div class="title-logo-lockup">
+              <div class="title-kicker">✈ CARRY-ON PUZZLE</div>
+              <h1 class="title-wordmark">
+                <span class="wm-travel">TRAVEL</span>
+                <span class="wm-overpacked">OVERPACKED!</span>
+              </h1>
+              <p class="title-tagline">Fit it. Risk it. Zip before it bursts!</p>
+            </div>
+          </div>
+
+          <!-- Clean Start Controls -->
+          <div class="title-actions">
+            <button id="btn-play-now" class="btn-play-hero">
+              <span class="play-tri">▶</span>
+              <div class="play-text">
+                <strong id="btn-play-label">PLAY NOW</strong>
+                <span id="btn-play-sub">Start Bali Beach • Easy</span>
+              </div>
+            </button>
+
+            <div class="title-secondary-row">
+              <button id="btn-open-trips" class="btn-title-sec">
+                <span>🗺️</span>
+                <span>All 12 Trips</span>
+              </button>
+              <button id="btn-open-passport" class="btn-title-sec">
+                <span>🛂</span>
+                <span id="btn-passport-count">Passport</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated 12-Destination Trip Selector Screen -->
+        <div id="screen-menu" class="home-screen">
+          <div class="home-hero compact">
             <div class="home-top-bar">
+              <button id="btn-home-back" class="hero-back-btn">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Home</span>
+              </button>
               <div class="gate-badge">
                 <span class="gate-dot"></span>
-                <span>GATE A12 • BOARDING</span>
+                <span>12 DESTINATIONS</span>
               </div>
               <button id="btn-sound-menu" class="hero-icon-btn" title="Toggle Sound" aria-label="Toggle Sound"></button>
             </div>
 
-            <div class="hero-brand">
-              <div class="hero-suitcase-art" aria-hidden="true">
-                <div class="mini-case-handle"></div>
-                <div class="mini-case-body">
-                  <span class="mini-case-sticker s1">✈️</span>
-                  <span class="mini-case-sticker s2">★</span>
-                  <div class="mini-case-ribs"></div>
-                </div>
-              </div>
-              <div class="hero-titles">
-                <h1>TRAVEL<br /><span>OVERPACKED</span></h1>
-                <p class="hero-sub">Fit it. Risk it. Zip before it bursts.</p>
-              </div>
-            </div>
-
             <div class="hero-progress-bar">
               <div class="hero-prog-top">
-                <span id="menu-stamp-count">0 / 8 STAMPS</span>
-                <span id="menu-star-count" class="hero-stars-pill">★ 0 / 24</span>
+                <span id="menu-stamp-count">0 / 12 STAMPS</span>
+                <span id="menu-star-count" class="hero-stars-pill">★ 0 / 36</span>
               </div>
               <div class="hero-prog-track">
                 <div class="hero-prog-fill" id="menu-prog-fill"></div>
@@ -58,7 +110,6 @@
             </div>
           </div>
 
-          <!-- Destination Postcard Grid -->
           <div class="home-body">
             <div class="section-label">
               <span>SELECT DESTINATION</span>
@@ -67,7 +118,6 @@
             <div class="trip-grid" id="trip-grid"></div>
           </div>
 
-          <!-- Docked Passport Footer -->
           <div class="home-footer">
             <button id="btn-passport" class="btn-passport">
               <span class="passport-emblem">🛂</span>
