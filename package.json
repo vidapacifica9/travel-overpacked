@@ -1,0 +1,28 @@
+{
+  "name": "travel-overpacked",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Travel Overpacked — Tactile Suitcase Tetris & Push-Your-Luck Zipper Puzzle",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --host",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "cap:sync": "npm run build && npx cap sync",
+    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "android": "npm run build && npx cap sync android && npx cap open android",
+    "android:aab": "npm run build && npx cap copy android && cd android && ./gradlew bundleRelease",
+    "android:apk": "npm run build && npx cap copy android && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^7.2.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/haptics": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

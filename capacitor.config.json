@@ -1,0 +1,21 @@
+{
+  "appId": "com.traveloverpacked.app",
+  "appName": "Travel Overpacked",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f8f2e8"
+  },
+  "android": {
+    "backgroundColor": "#f8f2e8"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 650,
+      "backgroundColor": "#f8f2e8"
+    }
+  }
+}

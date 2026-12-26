@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Travel Overpacked — Suitcase &amp; Zipper Puzzle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-shell">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Full-Screen Departure Lounge Home / Trip Selection -->
+        <div id="screen-menu" class="home-screen visible">
+          <!-- Top Split-Flap Departure Header -->
+          <div class="home-hero">
+            <div class="home-top-bar">
+              <div class="gate-badge">
+                <span class="gate-dot"></span>
+                <span>GATE A12 • BOARDING</span>
+              </div>
+              <button id="btn-sound-menu" class="hero-icon-btn" title="Toggle Sound" aria-label="Toggle Sound"></button>
+            </div>
+
+            <div class="hero-brand">
+              <div class="hero-suitcase-art" aria-hidden="true">
+                <div class="mini-case-handle"></div>
+                <div class="mini-case-body">
+                  <span class="mini-case-sticker s1">✈️</span>
+                  <span class="mini-case-sticker s2">★</span>
+                  <div class="mini-case-ribs"></div>
+                </div>
+              </div>
+              <div class="hero-titles">
+                <h1>TRAVEL<br /><span>OVERPACKED</span></h1>
+                <p class="hero-sub">Fit it. Risk it. Zip before it bursts.</p>
+              </div>
+            </div>
+
+            <div class="hero-progress-bar">
+              <div class="hero-prog-top">
+                <span id="menu-stamp-count">0 / 8 STAMPS</span>
+                <span id="menu-star-count" class="hero-stars-pill">★ 0 / 24</span>
+              </div>
+              <div class="hero-prog-track">
+                <div class="hero-prog-fill" id="menu-prog-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Destination Postcard Grid -->
+          <div class="home-body">
+            <div class="section-label">
+              <span>SELECT DESTINATION</span>
+              <span class="section-hint">Tap a flight to pack</span>
+            </div>
+            <div class="trip-grid" id="trip-grid"></div>
+          </div>
+
+          <!-- Docked Passport Footer -->
+          <div class="home-footer">
+            <button id="btn-passport" class="btn-passport">
+              <span class="passport-emblem">🛂</span>
+              <div class="passport-btn-text">
+                <strong>Passport Book</strong>
+                <span id="btn-passport-sub">View earned stamps &amp; rank</span>
+              </div>
+              <span class="passport-chevron">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- In-Game Top HUD -->
+        <div id="hud-top" class="hud hidden">
+          <div class="hud-row-1">
+            <button id="btn-back" class="hud-btn" title="Trips">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>Trips</span>
+            </button>
+
+            <div class="trip-pill" id="hud-trip-pill">
+              <span class="trip-code" id="hud-trip-code">DPS</span>
+              <span class="trip-name" id="hud-trip-name">Bali Beach</span>
+            </div>
+
+            <div class="hud-right-btns">
+              <button id="btn-reset-bag" class="hud-btn icon-only" title="Empty Suitcase" aria-label="Empty Suitcase">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <polyline points="3 3 3 8 8 8"></polyline>
+                </svg>
+              </button>
+              <button id="btn-sound" class="hud-btn icon-only" title="Sound" aria-label="Toggle Sound"></button>
+            </div>
+          </div>
+
+          <div class="gauges-row">
+            <div class="gauge-card" id="gauge-weight">
+              <div class="gauge-head">
+                <span class="gauge-label"><span class="g-dot weight"></span>WEIGHT</span>
+                <span class="gauge-val" id="val-weight">0.0/10.0kg</span>
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-fill" id="bar-weight"></div>
+              </div>
+            </div>
+
+            <div class="gauge-card" id="gauge-liquid">
+              <div class="gauge-head">
+                <span class="gauge-label"><span class="g-dot liquid"></span>LIQUIDS</span>
+                <span class="gauge-val" id="val-liquid">0/300ml</span>
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-fill liquid" id="bar-liquid"></div>
+              </div>
+            </div>
+
+            <div class="gauge-card" id="gauge-strain">
+              <div class="gauge-head">
+                <span class="gauge-label"><span class="g-dot strain"></span>STRAIN</span>
+                <span class="gauge-val" id="val-strain">0%</span>
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-fill strain" id="bar-strain"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- In-Game Action Bar -->
+        <div id="hud-actions" class="hud-actions hidden">
+          <div class="status-strip">
+            <div class="checklist-pill" id="checklist-pill">
+              <span id="checklist-req">Essentials 0/5</span>
+              <span class="dot">•</span>
+              <span id="checklist-bonus">VIP ★ 0/3</span>
+            </div>
+            <div class="strain-reason hidden" id="strain-reason"></div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="btn-rotate" class="btn-rotate" title="Rotate Selected Item (R)">
+              <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+                <polyline points="21 3 21 8 16 8"></polyline>
+              </svg>
+              <span>Rotate</span>
+            </button>
+            <button id="btn-zip" class="btn-zip" disabled>
+              <span class="zip-icon">🧳</span>
+              <span id="btn-zip-label">PACK ESSENTIALS</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Zipper Finale Banner -->
+        <div id="hud-zipper" class="hud-zipper hidden">
+          <div class="zipper-prompt" id="zipper-prompt">
+            <div class="zipper-title" id="zipper-title">DRAG THE ZIPPER SHUT!</div>
+            <div class="zipper-sub" id="zipper-sub">Slide the gold pull around the suitcase</div>
+          </div>
+          <button id="btn-press-down" class="btn-press-down hidden">
+            🦵 SIT ON SUITCASE! (TAP FAST!)
+          </button>
+          <button id="btn-abort-zip" class="btn-abort-zip">
+            ← Reopen &amp; Repack
+          </button>
+        </div>
+
+        <!-- Result Modal (Physical Perforated Boarding Pass) -->
+        <div id="screen-result" class="overlay">
+          <div class="ticket-card" id="result-card">
+            <!-- Colored Ticket Hero -->
+            <div class="ticket-hero" id="result-hero">
+              <div class="ticket-route-bar">
+                <span class="ticket-route">HOME ✈ <strong id="result-code">DPS</strong></span>
+                <span class="ticket-score-pill" id="result-score">+1,240 PTS</span>
+              </div>
+
+              <div class="ticket-stamp" id="result-stamp">PERFECT PACK!</div>
+
+              <div class="ticket-emblem-wrap">
+                <div class="ticket-rays"></div>
+                <div class="ticket-emblem" id="result-emoji">🏝️</div>
+              </div>
+
+              <h2 id="result-title">PERFECT PACK!</h2>
+              <p class="ticket-subtitle" id="result-subtitle">Master Origami Packer!</p>
+
+              <div class="ticket-stars" id="result-stars">
+                <span class="star s-side">★</span>
+                <span class="star s-mid">★</span>
+                <span class="star s-side">★</span>
+              </div>
+            </div>
+
+            <!-- Perforated Tear Line with Side Notches -->
+            <div class="ticket-perforation">
+              <span class="notch left"></span>
+              <span class="perf-line"></span>
+              <span class="notch right"></span>
+            </div>
+
+            <!-- Ticket Telemetry Body -->
+            <div class="ticket-body">
+              <div class="result-stats" id="result-stats"></div>
+
+              <div class="ticket-barcode" aria-hidden="true">
+                <div class="bars"></div>
+                <span id="result-serial">CARRY-ON // PASS-01</span>
+              </div>
+
+              <button id="btn-result-boost" class="btn-ad-boost hidden">
+                <span>🎬</span>
+                <span>Watch Ad: +2.0kg &amp; Heavy-Duty Zipper</span>
+              </button>
+
+              <div class="result-actions">
+                <button id="btn-result-repack" class="btn-repack">↺ Repack</button>
+                <button id="btn-result-next" class="btn-next">Next Trip →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passport Book Modal -->
+        <div id="screen-passport" class="overlay">
+          <div class="passport-book">
+            <div class="passport-cover-top">
+              <div>
+                <div class="passport-kicker">UNITED CARRY-ON AUTHORITY</div>
+                <h2>PASSPORT STAMPS</h2>
+              </div>
+              <button id="btn-close-passport" class="passport-close" aria-label="Close">✕</button>
+            </div>
+
+            <div class="passport-page">
+              <div class="passport-grid" id="passport-grid"></div>
+            </div>
+
+            <div class="passport-footer">
+              <div class="passport-rank-badge" id="passport-rank">RANK: ROOKIE PACKER</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toast / Floating Hint -->
+        <div id="toast" class="toast"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
