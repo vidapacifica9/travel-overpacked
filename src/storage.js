@@ -11,10 +11,22 @@ export function loadProgress() {
     return {
       trips: parsed.trips || {},
       unlockedTrips: Array.isArray(parsed.unlockedTrips) ? parsed.unlockedTrips : [],
+      tutorialDone: Boolean(parsed.tutorialDone),
     };
   } catch {
-    return { trips: {}, unlockedTrips: [] };
+    return { trips: {}, unlockedTrips: [], tutorialDone: false };
   }
+}
+
+export function markTutorialDone() {
+  const data = loadProgress();
+  data.tutorialDone = true;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore
+  }
+  return data;
 }
 
 export function unlockTripViaAd(tripId) {

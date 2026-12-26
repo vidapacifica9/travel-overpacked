@@ -114,6 +114,11 @@ export class Renderer {
     this.drawParticles(ctx, game);
     this.drawCallouts(ctx, game);
 
+    // Interactive first-time finger tutorial overlay (hidden while actively dragging)
+    if (game.tutorialStep && !game.drag && !game.zipDragging) {
+      this.drawTutorialFinger(ctx, game, time);
+    }
+
     ctx.restore();
   }
 
@@ -1301,6 +1306,152 @@ export class Renderer {
       ctx.fillStyle = c.color;
       ctx.fillText(c.text, c.x, c.y);
       ctx.restore();
+    }
+  }
+
+  drawTutorialFinger(ctx, game, time) {
+    const step = game.tutorialStep;
+    const { grid, box } = game.layout;
+
+    const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+    const drawHand = (hx, hy, pressScale = 1, ripple = 0, rippleColor = '#ffd166') => {
+      ctx.save();
+      // Expanding touch ripple ring
+      if (ripple > 0 && ripple < 1) {
+        ctx.strokeStyle = rippleColor;
+        ctx.globalAlpha = (1 - ripple) * 0.85;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 10 + ripple * 28, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Soft fingertip contact dot
+      ctx.fillStyle = 'rgba(255, 209, 102, 0.55)';
+      ctx.beginPath();
+      ctx.arc(hx, hy, 8 * pressScale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pointing hand emoji with clean drop shadow
+      ctx.translate(hx + 6, hy + 18);
+      ctx.scale(pressScale, pressScale);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#1f1b18';
+      ctx.font = '36px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('👆', 0, 0);
+      ctx.restore();
+    };
+
+    const drawHintPill = (text, py) => {
+      ctx.save();
+      ctx.font = '700 12.5px "Plus Jakarta Sans", sans-serif';
+      const tw = ctx.measureText(text).width;
+      const pw = Math.min(this.w - 32, tw + 28);
+      const ph = 32;
+      const px = (this.w - pw) / 2;
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = 'rgba(28, 24, 20, 0.94)';
+      roundRect(ctx, px, py, pw, ph, 16);
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.8;
+      roundRect(ctx, px, py, pw, ph, 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fffdf9';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, this.w / 2, py + ph / 2 + 0.5, pw - 16);
+      ctx.restore();
+    };
+
+    if (step === 'drag' && game.state === 'packing') {
+      const cards = game.getTrayCardRects();
+      if (cards.length === 0) return;
+      const c0 = cards[0];
+      const sx = c0.x + c0.w / 2;
+      const sy = c0.y + c0.h * 0.45;
+      const ex = grid.x + grid.w * 0.32;
+      const ey = grid.y + grid.h * 0.35;
+
+      // Dashed golden guide curve from tray card up into suitcase
+      ctx.save();
+      ctx.setLineDash([7, 7]);
+      ctx.lineDashOffset = -time * 28;
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.85)';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx - 26, (sy + ey) / 2, ex, ey);
+      ctx.stroke();
+      ctx.restore();
+
+      const cyc = (time * 0.52) % 1;
+      let hx = sx;
+      let hy = sy;
+      let press = 1;
+      let ripple = 0;
+      let rippleCol = '#ffd166';
+
+      if (cyc < 0.18) {
+        const p = cyc / 0.18;
+        press = 1 - 0.12 * p;
+        ripple = p;
+      } else if (cyc < 0.78) {
+        const u = easeInOut((cyc - 0.18) / 0.6);
+        const mx = sx - 26;
+        const my = (sy + ey) / 2;
+        hx = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * mx + u * u * ex;
+        hy = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * my + u * u * ey;
+        press = 0.88;
+      } else {
+        const p = (cyc - 0.78) / 0.22;
+        hx = ex;
+        hy = ey;
+        press = 0.88 + 0.12 * p;
+        ripple = p;
+        rippleCol = '#27d3a2';
+      }
+
+      drawHand(hx, hy, press, ripple, rippleCol);
+      drawHintPill('👆 Drag an item up into your suitcase', box.y - 40);
+    } else if (step === 'rotate' && game.state === 'packing') {
+      const cards = game.getTrayCardRects();
+      if (cards.length === 0) return;
+      const c0 = cards[0];
+      const tx = c0.x + c0.w / 2;
+      const ty = c0.y + c0.h * 0.45;
+      const cyc = (time * 0.95) % 1;
+      const tapDip = cyc < 0.35 ? Math.sin((cyc / 0.35) * Math.PI) : 0;
+      const ripple = cyc > 0.15 ? Math.min(1, (cyc - 0.15) / 0.65) : 0;
+
+      drawHand(tx, ty - tapDip * 8, 1 - tapDip * 0.14, ripple, '#ffd166');
+      drawHintPill('👆 Tap any item to rotate 90°', box.y - 40);
+    } else if (step === 'zip' && game.state === 'zipping') {
+      const startP = game.zipProgress;
+      const endP = Math.min(0.95, startP + 0.38);
+      const cyc = (time * 0.58) % 1;
+      const u = easeInOut(Math.min(1, cyc / 0.82));
+      const curP = startP + (endP - startP) * u;
+      const pt = game.getPointOnZipperTrack(curP);
+      const ripple = cyc < 0.2 ? cyc / 0.2 : 0;
+
+      drawHand(pt.x, pt.y, cyc < 0.82 ? 0.9 : 1, ripple, '#ffd166');
+      drawHintPill('👆 Slide the gold zipper pull to the lock!', box.y - 40);
     }
   }
 }

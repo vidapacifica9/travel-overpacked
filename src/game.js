@@ -73,6 +73,10 @@ export class PackGame {
     this.shake = 0;
     this.time = 0;
 
+    // Interactive first-time finger tutorial: null | 'drag' | 'rotate' | 'zip'
+    this.tutorialStep = null;
+    this.tutorialEnabled = false;
+
     this.layout = this.computeLayout();
   }
 
@@ -124,7 +128,7 @@ export class PackGame {
     };
   }
 
-  startTrip(tripIndex) {
+  startTrip(tripIndex, enableTutorial = false) {
     this.tripIndex = tripIndex;
     this.trip = TRIPS[tripIndex];
     this.itemShapes.clear();
@@ -143,13 +147,17 @@ export class PackGame {
     this.lidProgress = 0;
     this.zipProgress = 0;
     this.state = 'packing';
+    this.tutorialEnabled = Boolean(enableTutorial);
+    this.tutorialStep = this.tutorialEnabled ? 'drag' : null;
 
     this.layout = this.computeLayout();
     this.cb.onLayoutChange?.(this.layout);
     this.recomputeMetrics();
     this.cb.onStateChange?.(this.state);
     this.cb.onHudUpdate?.(this.metrics, this.trip);
-    this.cb.onToast?.(`${this.trip.twist}: ${this.trip.twistDesc}`);
+    if (!this.tutorialEnabled) {
+      this.cb.onToast?.(`${this.trip.twist}: ${this.trip.twistDesc}`);
+    }
   }
 
   applyRewardBoost() {
@@ -457,6 +465,9 @@ export class PackGame {
     if (curShape) {
       this.itemShapes.set(targetId, rotateShapeCW(curShape));
       sound.playRotate();
+      if (this.tutorialStep === 'rotate') {
+        this.tutorialStep = null;
+      }
     }
   }
 
@@ -659,6 +670,13 @@ export class PackGame {
         sound.playPlace(hover.isCram, !drag.item.required);
         this.recomputeMetrics();
 
+        // Advance first-time finger tutorial cleanly without blocking!
+        if (this.tutorialStep === 'drag') {
+          this.tutorialStep = 'rotate';
+        } else if (this.tutorialStep === 'rotate' && this.placed.length >= 2) {
+          this.tutorialStep = null;
+        }
+
         // Juice particles & callout
         const { grid } = this.layout;
         const px = grid.x + (hover.col + drag.shape[0].length / 2) * grid.cell;
@@ -855,6 +873,12 @@ export class PackGame {
   advanceZipper(nextProg) {
     if (this.state !== 'zipping') return;
     this.zipProgress = Math.min(1, nextProg);
+
+    if (this.tutorialStep === 'zip' && this.zipProgress >= 0.14) {
+      this.tutorialStep = null;
+      this.tutorialEnabled = false;
+      this.cb.onTutorialComplete?.();
+    }
 
     // Zipper tooth audio + tiny metallic sparks
     if (this.zipProgress - this.lastZipTickProg >= 0.032) {
@@ -1059,6 +1083,9 @@ export class PackGame {
       this.lidProgress = Math.min(1, this.lidProgress + dt * 3.8);
       if (this.lidProgress >= 1) {
         this.state = 'zipping';
+        if (this.tutorialEnabled) {
+          this.tutorialStep = 'zip';
+        }
         this.cb.onStateChange?.(this.state);
       }
     } else if (this.state === 'snagged') {

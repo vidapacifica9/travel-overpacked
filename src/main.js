@@ -5,7 +5,14 @@ import { PackGame } from './game.js';
 import { Renderer } from './renderer.js';
 import { sound } from './audio.js';
 import { ads } from './ads.js';
-import { loadProgress, saveTripResult, unlockTripViaAd, getTotalStars, getStampCount } from './storage.js';
+import {
+  loadProgress,
+  saveTripResult,
+  unlockTripViaAd,
+  markTutorialDone,
+  getTotalStars,
+  getStampCount,
+} from './storage.js';
 
 const shell = document.getElementById('game-shell');
 const canvas = document.getElementById('game-canvas');
@@ -197,6 +204,9 @@ const game = new PackGame({
   onToast(msg) {
     showToast(msg);
   },
+  onTutorialComplete() {
+    progress = markTutorialDone();
+  },
   onResult(res) {
     if (!res.burst) {
       ads.recordTripWin();
@@ -326,7 +336,8 @@ function renderTripMenu() {
       btn.addEventListener('click', () => {
         sound.ensure();
         sound.playPickup();
-        game.startTrip(idx);
+        const showGuide = !progress.tutorialDone;
+        game.startTrip(idx, showGuide);
       });
     } else {
       btn.addEventListener('click', async () => {
