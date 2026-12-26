@@ -40,8 +40,8 @@ export const AD_CONFIG = {
     },
     android: {
       banner: '',
-      interstitial: '',
-      rewarded: '',
+      interstitial: 'ca-app-pub-6225511243835633/8277512355',
+      rewarded: 'ca-app-pub-6225511243835633/4204379282',
     },
   },
 };
